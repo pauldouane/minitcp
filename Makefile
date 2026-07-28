@@ -28,5 +28,6 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 clean:
 	rm -rf $(BUILD_DIR)
 
-test:
-	@echo "No tests yet."
+test: $(BUILD_DIR)
+	$(CC) $(CFLAGS) tests/test_ip.c src/ip.c -o $(BUILD_DIR)/test_ip
+	./$(BUILD_DIR)/test_ip
