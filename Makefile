@@ -31,3 +31,5 @@ clean:
 test: $(BUILD_DIR)
 	$(CC) $(CFLAGS) tests/test_ip.c src/ip.c -o $(BUILD_DIR)/test_ip
 	./$(BUILD_DIR)/test_ip
+	$(CC) $(CFLAGS) tests/test_minitcp.c src/minitcp.c -o $(BUILD_DIR)/test_minitcp
+	./$(BUILD_DIR)/test_minitcp
