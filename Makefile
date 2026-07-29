@@ -4,26 +4,25 @@ CFLAGS += -fsanitize=address,undefined
 CFLAGS += -g
 
 SRC_DIR   = src
-TEST_DIR  = tests
 BUILD_DIR = build
 
-SRCS = $(wildcard $(SRC_DIR)/*.c)
-OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS))
-
-TARGET = $(BUILD_DIR)/minitcp
+COMMON_OBJS = $(BUILD_DIR)/ip.o $(BUILD_DIR)/minitcp.o $(BUILD_DIR)/utun.o
 
 .PHONY: all clean test
 
-all: $(BUILD_DIR) $(TARGET)
+all: $(BUILD_DIR) $(BUILD_DIR)/receiver $(BUILD_DIR)/sender
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^
-
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/receiver: $(COMMON_OBJS) $(BUILD_DIR)/receiver.o
+	$(CC) $(CFLAGS) -o $@ $^
+
+$(BUILD_DIR)/sender: $(COMMON_OBJS) $(BUILD_DIR)/sender.o
+	$(CC) $(CFLAGS) -o $@ $^
 
 clean:
 	rm -rf $(BUILD_DIR)
