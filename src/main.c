@@ -1,4 +1,5 @@
 #include "ip.h"
+#include "minitcp.h"
 #include "utun.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -18,6 +19,7 @@ int main(void)
     printf("%s\n", ifname);
     uint8_t buf[65539];
     ip_header_t ip;
+    minitcp_header_t minitcp;
     while (1) {
         ssize_t n = read(fd, buf, sizeof(buf));
         if (n == -1) break;
@@ -25,6 +27,14 @@ int main(void)
             perror("Error: Parsing Header IP");
             return -1;
         }
+
+        if (ip.protocol == 253) {
+            if (parse_minitcp(buf + 4 + ip.header_len, n - 4 - ip.header_len, &minitcp) == -1) {
+                perror("Error: Parsing Header MiniTCP");
+                return -1;
+            }
+        }
+
         printf("Header Length: %d\n", ip.header_len);
         printf("Protocol: %d\n", ip.protocol);
         printf("Total Length: %d\n", ip.total_length);
