@@ -13,5 +13,6 @@ typedef struct {
 } ip_header_t;
 
 int parse_ip(const uint8_t *buf, size_t n, ip_header_t *out);
+int serialize_ip(const ip_header_t *ip, uint8_t *buf, size_t n);
 
 #endif

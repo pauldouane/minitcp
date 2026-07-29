@@ -33,3 +33,26 @@ int parse_ip(const uint8_t *buf, size_t n, ip_header_t *out) {
 
     return 0;
 }
+
+int serialize_ip(const ip_header_t *ip, uint8_t *buf, size_t n) {
+    if (ip == NULL || buf == NULL) return -1;
+    if (n < 20) return -1;
+
+    buf[0] = 0x45; // Version / IHL -> 8 bits
+    buf[1] = 0x00; // Type Of Service
+
+    uint16_t total_length = htons(ip->total_length);
+    memcpy(&buf[2], &total_length, sizeof(uint16_t)); // Total Length
+    memset(&buf[4], 0, sizeof(uint16_t)); // Identification
+    memset(&buf[6], 0, sizeof(uint16_t)); // Flag + Fragment Offset
+
+    buf[8] = 0x40; // TTL
+    buf[9] = ip->protocol; // Protocol
+
+    memset(&buf[10], 0, sizeof(uint16_t)); // Header Checksum
+
+    memcpy(&buf[12], &ip->src_addr, sizeof(uint32_t)); // IP Source
+
+    memcpy(&buf[16], &ip->dst_addr, sizeof(uint32_t)); // IP Destination
+    return 0;
+}
