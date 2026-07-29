@@ -1,8 +1,10 @@
+#include "ip.h"
 #include "utun.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <arpa/inet.h>
 
 int main(void)
 {
@@ -15,15 +17,23 @@ int main(void)
     };
     printf("%s\n", ifname);
     uint8_t buf[65539];
+    ip_header_t ip;
     while (1) {
         ssize_t n = read(fd, buf, sizeof(buf));
-        printf("Received %zd bytes\n", n);
         if (n == -1) break;
-        for (ssize_t i = 0; i < n; i++) {
-            printf("%02x ", buf[i]);
+        if (parse_ip(buf, n, &ip) == -1) {
+            perror("Error: Parsing Header IP");
+            return -1;
         }
-        printf("\n");
-        fflush(stdout);
+        printf("Header Length: %d\n", ip.header_len);
+        printf("Protocol: %d\n", ip.protocol);
+        printf("Total Length: %d\n", ip.total_length);
+        struct in_addr src_addr;
+        src_addr.s_addr = ip.src_addr;
+        printf("Source Address: %s\n", inet_ntoa(src_addr));
+        struct in_addr dst_addr;
+        dst_addr.s_addr = ip.dst_addr;
+        printf("Destination Address: %s\n", inet_ntoa(dst_addr));
     }
     close(fd);
     return 0;

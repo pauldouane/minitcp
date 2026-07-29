@@ -25,11 +25,11 @@ int parse_ip(const uint8_t *buf, size_t n, ip_header_t *out) {
 
     uint32_t src_addr;
     memcpy(&src_addr, &buf[4 + 12], sizeof(uint32_t));
-    out->src_addr = ntohl(src_addr);
+    out->src_addr = src_addr;
 
     uint32_t dst_addr;
     memcpy(&dst_addr, &buf[4 + 16], sizeof(uint32_t));
-    out->dst_addr = ntohl(dst_addr);
+    out->dst_addr = dst_addr;
 
     return 0;
 }
