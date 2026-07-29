@@ -17,3 +17,16 @@ int parse_minitcp(const uint8_t *buf, size_t n, minitcp_header_t *out) {
 
     return 0;
 }
+
+int serialize_minitcp(const minitcp_header_t *header, uint8_t *buf, size_t n) {
+    if (header == NULL || buf == NULL) return -1;
+    if (n < 4) return -1;
+
+    uint16_t src_port = htons(header->src_port);
+    memcpy(&buf[0], &src_port, sizeof(uint16_t));
+
+    uint16_t dst_port = htons(header->dst_port);
+    memcpy(&buf[2], &dst_port, sizeof(uint16_t));
+
+    return 0;
+}
