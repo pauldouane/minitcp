@@ -1,6 +1,5 @@
 #include "ip.h"
 #include "minitcp.h"
-#include "utun.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -10,16 +9,12 @@
 
 int main(void)
 {
-    char ifname[16];
-    size_t ifname_size = sizeof(ifname);
-    int fd = utun_open(ifname, ifname_size);
+    int fd = socket(AF_INET, SOCK_RAW, 253);
     if (fd == -1) {
-        printf("There is a probleme with creation of utun interface.");
+        perror("");
         return -1;
     };
-    printf("%s\n", ifname);
-    printf("Assign IP then press Enter...\n");
-    getchar();
+    printf("Wating to receive paquets.\n");
 
     uint8_t buf[65539];
     ip_header_t ip;
@@ -28,12 +23,12 @@ int main(void)
         ssize_t n = read(fd, buf, sizeof(buf));
         if (n == -1) break;
         if (parse_ip(buf, n, &ip) == -1) {
-            perror("Error: Parsing Header IP");
+            perror("");
             return -1;
         }
 
         if (ip.protocol == 253) {
-            if (parse_minitcp(buf + 4 + ip.header_len, n - 4 - ip.header_len, &minitcp) == -1) {
+            if (parse_minitcp(buf + ip.header_len, n - ip.header_len, &minitcp) == -1) {
                 perror("Error: Parsing Header MiniTCP");
                 return -1;
             }
@@ -48,6 +43,9 @@ int main(void)
         struct in_addr dst_addr;
         dst_addr.s_addr = ip.dst_addr;
         printf("Destination Address: %s\n", inet_ntoa(dst_addr));
+
+        printf("Source Port MiniTCP: %d\n", minitcp.src_port);
+        printf("Destination Port MiniTCP: %d\n", minitcp.dst_port);
     }
     close(fd);
     return 0;

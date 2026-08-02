@@ -6,7 +6,7 @@ CFLAGS += -g
 SRC_DIR   = src
 BUILD_DIR = build
 
-COMMON_OBJS = $(BUILD_DIR)/ip.o $(BUILD_DIR)/minitcp.o $(BUILD_DIR)/utun.o
+COMMON_OBJS = $(BUILD_DIR)/ip.o $(BUILD_DIR)/minitcp.o $(BUILD_DIR)/utun.o $(BUILD_DIR)/checksum.o
 
 .PHONY: all clean test
 

@@ -1,4 +1,7 @@
 #include "utun.h"
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/sys_domain.h>
@@ -7,7 +10,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
-int utun_open(char *ifname, size_t ifname_size) {
+int utun_open(char *ifname, size_t ifname_size, uint32_t sc_unit) {
     struct ctl_info ctl;
     struct sockaddr_ctl sc;
     int fd = -1;
@@ -27,9 +30,10 @@ int utun_open(char *ifname, size_t ifname_size) {
     sc.sc_len = sizeof(sc);
     sc.ss_sysaddr = AF_SYS_CONTROL;
     sc.sc_id = ctl.ctl_id;
-    sc.sc_unit = 0;
+    sc.sc_unit = sc_unit;
 
     if (connect(fd, (struct sockaddr *)&sc, sizeof(sc)) == -1) {
+        perror("Error: ");
         close(fd);
         return -1;
     }
